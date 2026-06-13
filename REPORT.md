@@ -102,6 +102,22 @@ K variantě B prakticky:
 - Ověřit kapacitu hlavní elektro přípojky domu (5× split ~1 kW el. + 5× bojler 2 kW — bojlery spínat HDO v noci).
 - Sazbu D57d získá byt s TČ — zlevní pak 20 h denně i veškerou ostatní spotřebu bytu (v modelu nezapočteno, další bonus varianty B).
 
+### Elektro — dimenzování přípojky a bytů (výpočet `elektro.py`)
+
+Sanity-check řádu (přesný návrh dělá revizní technik). Po přechodu na all-electric:
+
+| | Příkon |
+|---|---|
+| Přidané spotřebiče / byt | split ~1,8 kW (mráz) + TČ bojler 0,5 kW kompresor (patrona 2 kW jen nouze) + bivalence 2 kW (zřídka) |
+| Zimní **večerní** špička domu | ~20 kW (5× split soudobě 0,85 + vaření domácností; bojlery na HDO mimo) |
+| **Noční** špička (HDO dohřev bojlerů) | ~17 kW |
+| **Návrhový příkon domu** | **~20 kW + 20 % rezerva ≈ 24 kW** |
+
+- **Hlavní přípojka domu: 3×40 A (27,6 kW) bohatě stačí**, 3×32 A (22 kW) by bylo těsné. Většina BD má 3×50–63 A, takže nejspíš **stávající přípojka vyhoví bez navýšení** — ověřit aktuální hodnotu hlavního jističe a volnou kapacitu.
+- **Byt: jistič 3×20–25 A** pokryje split + bojler + varnou desku (patrona bojleru stejně na HDO mimo špičku). Split na vlastní okruh (1f 16 A), bojler na vlastní okruh s HDO stykačem.
+- **FVE 4–5 kWp:** střídač ~5 kW, vlastní spotřeba hlavně přes denní ohřev bojlerů; ≤10 kW zdroj = zjednodušená registrace u distributora; sdílení do bytů přes EDC (Lex OZE 2).
+- **Klíčové: udělat elektro v jednom tahu** — páteř dimenzovat rovnou na splity + bojlery + FVE (+ chránička na budoucí EV nabíjení), ať se rozvaděč a stoupačky nedělají dvakrát.
+
 ## Léto a stínění
 
 Obava z přehřátí je po zateplení z velké části zbytečná: zdivo 45–60 cm zůstane uvnitř obálky jako akumulační hmota, přes den teplo pohltí, v noci se vyvětrá. Rozhodující je slunce okny, ne stěny:
