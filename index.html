@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zateplení bytového domu — technický report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe6;
+  --paper-deep:#ece5d8;
+  --ink:#23201b;
+  --ink-soft:#5c564b;
+  --brick:#a93f22;
+  --brick-deep:#7e2e17;
+  --moss:#3f6f4f;
+  --gold:#b07d2b;
+  --line:#c9c0ae;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Bricolage Grotesque','Trebuchet MS',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--disp);
+  font-weight:400;
+  line-height:1.65;
+  font-size:17px;
+  background-image:
+    radial-gradient(ellipse at 80% -10%, rgba(169,63,34,.06), transparent 50%),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(35,32,27,.035) 31px 32px);
+}
+::selection{background:var(--brick);color:var(--paper)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+section{padding:72px 0 16px}
+
+/* ---------- top bar ---------- */
+nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(244,239,230,.92);backdrop-filter:blur(8px);
+  border-bottom:1.5px solid var(--ink);
+}
+nav .wrap{display:flex;align-items:center;gap:18px;padding-top:10px;padding-bottom:10px;flex-wrap:wrap}
+nav .brand{font-weight:800;font-size:.95rem;letter-spacing:.02em;white-space:nowrap}
+nav .brand span{color:var(--brick)}
+nav a{color:var(--ink-soft);text-decoration:none;font-family:var(--mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;padding:3px 0;border-bottom:2px solid transparent}
+nav a:hover{color:var(--brick);border-bottom-color:var(--brick)}
+
+/* ---------- hero ---------- */
+header.hero{padding:70px 0 50px;border-bottom:1.5px solid var(--ink);position:relative;overflow:hidden}
+.hero .kicker{font-family:var(--mono);font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--brick);margin-bottom:18px}
+.hero h1{font-size:clamp(2.3rem,6vw,4.2rem);line-height:1.02;font-weight:800;letter-spacing:-.02em;max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--brick)}
+.hero .sub{margin-top:22px;max-width:58ch;color:var(--ink-soft);font-size:1.02rem}
+.hero .house{
+  position:absolute;right:-10px;top:30px;width:240px;opacity:.9;
+  display:none;
+}
+@media(min-width:880px){.hero .house{display:block}}
+.bignums{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin-top:46px;border:1.5px solid var(--ink);background:var(--ink)}
+.bignums>div{background:var(--paper);padding:18px 20px}
+.bignums .n{font-family:var(--mono);font-size:1.9rem;font-weight:600;color:var(--brick);line-height:1.1}
+.bignums .n small{font-size:1rem;color:var(--ink)}
+.bignums .l{font-size:.8rem;color:var(--ink-soft);margin-top:4px;line-height:1.35}
+
+/* ---------- section headings ---------- */
+h2{
+  font-size:clamp(1.6rem,3.4vw,2.3rem);font-weight:800;letter-spacing:-.015em;
+  display:flex;align-items:baseline;gap:14px;margin-bottom:10px;
+  scroll-margin-top:80px;
+}
+h2 .no{font-family:var(--mono);font-size:.9rem;font-weight:500;color:var(--brick);border:1.5px solid var(--brick);padding:1px 8px;border-radius:99px;transform:translateY(-4px)}
+.lede{color:var(--ink-soft);max-width:64ch;margin-bottom:30px}
+h3{font-weight:700;font-size:1.05rem;margin:26px 0 8px}
+
+/* ---------- cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin:26px 0}
+.card{border:1.5px solid var(--ink);background:#faf7f0;padding:18px 18px 14px;position:relative;box-shadow:4px 4px 0 rgba(35,32,27,.12)}
+.card .tag{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--paper);background:var(--brick);display:inline-block;padding:2px 8px;margin-bottom:10px}
+.card.alt .tag{background:var(--moss)}
+.card h4{font-weight:700;font-size:1.02rem;line-height:1.25}
+.card .spec{font-family:var(--mono);font-size:1.25rem;font-weight:600;margin:8px 0 2px}
+.card .u{font-family:var(--mono);font-size:.78rem;color:var(--ink-soft)}
+.card .u b{color:var(--moss);font-weight:600}
+.card p{font-size:.85rem;color:var(--ink-soft);margin-top:8px;line-height:1.45}
+
+/* ---------- bar charts ---------- */
+.chart{margin:30px 0;border:1.5px solid var(--ink);background:#faf7f0;padding:26px 26px 20px;box-shadow:5px 5px 0 rgba(35,32,27,.12)}
+.chart .ct{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:20px}
+.brow{display:grid;grid-template-columns:minmax(130px,200px) 1fr;align-items:center;gap:14px;margin:11px 0}
+.brow .bl{font-size:.86rem;line-height:1.3;text-align:right}
+.brow .bl small{display:block;color:var(--ink-soft);font-family:var(--mono);font-size:.68rem}
+.btrack{position:relative;height:30px;background:repeating-linear-gradient(90deg,transparent 0 10%, rgba(35,32,27,.07) 10% calc(10% + 1px))}
+.bfill{height:100%;display:flex;align-items:center;min-width:2px;position:relative;transform-origin:left;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.js [data-anim]:not(.in-view) .bfill{transform:scaleX(0)}
+.bfill::after{
+  content:attr(data-v);position:absolute;left:calc(100% + 9px);
+  font-family:var(--mono);font-size:.74rem;font-weight:600;color:var(--ink);white-space:nowrap;
+}
+.bfill.b-brick{background:var(--brick)}
+.bfill.b-rust{background:#c4683a}
+.bfill.b-gold{background:var(--gold)}
+.bfill.b-sage{background:#7a9a62}
+.bfill.b-moss{background:var(--moss)}
+.bfill.b-ink{background:var(--ink)}
+.chart .note{font-size:.8rem;color:var(--ink-soft);margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;margin:24px 0;background:#faf7f0;border:1.5px solid var(--ink);box-shadow:5px 5px 0 rgba(35,32,27,.12);font-size:.9rem}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;background:var(--paper-deep);border-bottom:1.5px solid var(--ink)}
+td.num,th.num{text-align:right;font-family:var(--mono);font-size:.84rem}
+tr.win td{background:rgba(63,111,79,.1);font-weight:600}
+tr.win td:first-child::after{content:" ◀ vítěz";font-family:var(--mono);font-size:.66rem;color:var(--moss);letter-spacing:.08em}
+td .arrow{color:var(--moss);font-weight:700}
+
+/* ---------- callouts ---------- */
+.callout{border:1.5px solid var(--ink);border-left:8px solid var(--brick);background:#faf7f0;padding:16px 20px;margin:22px 0;font-size:.92rem;box-shadow:4px 4px 0 rgba(35,32,27,.12)}
+.callout.good{border-left-color:var(--moss)}
+.callout.warn{border-left-color:var(--gold)}
+.callout b.t{display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;color:var(--brick)}
+.callout.good b.t{color:var(--moss)}
+.callout.warn b.t{color:var(--gold)}
+
+/* ---------- two col ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+.duo .card h4{margin-bottom:6px}
+.duo .card ul{margin:8px 0 0 18px;font-size:.86rem;color:var(--ink-soft)}
+.duo .card ul li{margin:5px 0}
+
+/* ---------- checklist ---------- */
+.check{counter-reset:ck;margin:26px 0;border:1.5px solid var(--ink);box-shadow:5px 5px 0 rgba(35,32,27,.12)}
+.check .ci{
+  counter-increment:ck;display:grid;grid-template-columns:64px 1fr;
+  background:#faf7f0;border-bottom:1px solid var(--line);
+}
+.check .ci:last-child{border-bottom:none}
+.check .ci::before{
+  content:counter(ck,decimal-leading-zero);
+  font-family:var(--mono);font-weight:600;font-size:1.05rem;color:var(--paper);
+  background:var(--brick);display:flex;align-items:center;justify-content:center;
+}
+.check .ci:nth-child(even)::before{background:var(--brick-deep)}
+.check .ci .cb{padding:14px 18px}
+.check .ci .cb b{font-weight:700}
+.check .ci .cb p{font-size:.84rem;color:var(--ink-soft);margin-top:3px}
+.check .ci .cb .dim{font-family:var(--mono);font-size:.72rem;color:var(--brick);font-weight:600}
+
+/* ---------- footer & misc ---------- */
+ul.plain{margin:14px 0 14px 20px}
+ul.plain li{margin:7px 0}
+a{color:var(--brick)}
+.assump{font-size:.84rem;color:var(--ink-soft)}
+.assump code{font-family:var(--mono);font-size:.78rem;background:var(--paper-deep);padding:1px 6px;border:1px solid var(--line)}
+footer{border-top:1.5px solid var(--ink);margin-top:70px;padding:30px 0 50px;font-size:.8rem;color:var(--ink-soft)}
+footer .src{columns:2;column-gap:40px;margin-top:10px}
+@media(max-width:700px){footer .src{columns:1}}
+footer .src a{display:block;margin:4px 0}
+.reveal{transition:opacity .7s ease,transform .7s ease}
+.js .reveal:not(.in-view){opacity:0;transform:translateY(18px)}
+.mono{font-family:var(--mono)}
+.dimline{
+  display:flex;align-items:center;gap:10px;font-family:var(--mono);
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);
+  margin:60px 0 0;
+}
+.dimline::before,.dimline::after{content:"";flex:1;height:1px;background:var(--ink);position:relative}
+@media print{
+  nav{position:static}
+  .js .reveal:not(.in-view){opacity:1;transform:none}
+  .js [data-anim]:not(.in-view) .bfill{transform:scaleX(1)}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">BD&nbsp;5×60&nbsp;m² <span>/ zateplení &amp; vytápění</span></div>
+    <a href="#obalka">Obálka</a>
+    <a href="#ekonomika">Ekonomika</a>
+    <a href="#vytapeni">Vytápění</a>
+    <a href="#vetrani">Větrání</a>
+    <a href="#podkrovi">Podkroví</a>
+    <a href="#leto">Léto</a>
+    <a href="#checklist">Checklist</a>
+    <a href="#namety">Náměty</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Technický report · měsíční bilanční model ČSN EN ISO 13790 · červen 2026</div>
+    <h1>Jak zateplit a&nbsp;vytopit <em>cihlový dům</em> o&nbsp;pěti bytech</h1>
+    <p class="sub">Řadový dům, plná cihla 38–60 cm, 5 podlaží po bytě (~60 m²), sousedé z&nbsp;boků.
+    Výpočet optimální tloušťky izolace, porovnání otopných soustav a&nbsp;všechno, co je nutné
+    rozhodnout dřív, než se postaví lešení.</p>
+    <svg class="house" viewBox="0 0 200 230" fill="none" aria-hidden="true">
+      <rect x="40" y="60" width="120" height="150" stroke="#23201b" stroke-width="2.5"/>
+      <path d="M40 60 L100 18 L160 60" stroke="#a93f22" stroke-width="3"/>
+      <path d="M100 18 L160 60" stroke="#a93f22" stroke-width="3"/>
+      <rect x="58" y="80" width="22" height="26" stroke="#23201b" stroke-width="2"/>
+      <rect x="120" y="80" width="22" height="26" stroke="#23201b" stroke-width="2"/>
+      <rect x="58" y="120" width="22" height="26" stroke="#23201b" stroke-width="2"/>
+      <rect x="120" y="120" width="22" height="26" stroke="#23201b" stroke-width="2"/>
+      <rect x="58" y="160" width="22" height="26" stroke="#23201b" stroke-width="2"/>
+      <rect x="120" y="160" width="22" height="26" stroke="#23201b" stroke-width="2"/>
+      <rect x="30" y="60" width="10" height="150" fill="#a93f22" opacity=".25"/>
+      <rect x="160" y="60" width="10" height="150" fill="#a93f22" opacity=".25"/>
+      <text x="14" y="140" font-family="IBM Plex Mono" font-size="9" fill="#a93f22" transform="rotate(-90 14 140)">EPS 18–20 cm</text>
+    </svg>
+    <div class="bignums reveal">
+      <div><div class="n">18–20<small> cm</small></div><div class="l">šedý EPS na fasádu — optimum, křivka plochá od 18 cm</div></div>
+      <div><div class="n">42→11<small> MWh</small></div><div class="l">potřeba tepla domu za rok po kompletní rekonstrukci</div></div>
+      <div><div class="n">~6<small> let</small></div><div class="l">prostá návratnost zateplení (investice ~0,5 mil. Kč)</div></div>
+      <div><div class="n">−0,84<small> mil.</small></div><div class="l">úspora varianty split + TČ bojler proti plynu za 30 let</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 01 OBALKA ============ -->
+<section id="obalka">
+  <h2 class="reveal"><span class="no">01</span> Obálka budovy — co a jak tlustě</h2>
+  <p class="lede reveal">Ekonomické optimum fasády vychází 23–24 cm, ale od 18 cm je rozdíl
+  v celkových nákladech za 30 let pod 1 %. Prakticky proto 18–20 cm: jednodušší ostění,
+  kratší kotvy — a U&nbsp;≈&nbsp;0,15 je pasivní standard.</p>
+
+  <div class="cards reveal">
+    <div class="card">
+      <div class="tag">Fasáda</div>
+      <h4>Šedý EPS (ETICS)</h4>
+      <div class="spec">18–20 cm</div>
+      <div class="u">U 1,1–1,6 → <b>0,14–0,15</b> W/m²K</div>
+      <p>Jedna tloušťka na celý dům — rozdíl mezi zdivem 38 a 60 cm je po zateplení zanedbatelný. Minerální vata vyjde o ~115 tis. dráž při stejném efektu; požární výška zůstává díky zapuštěnému přízemí pod 12 m, EPS projde.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Plochá střecha</div>
+      <h4>EPS + spádové klíny</h4>
+      <div class="spec">22–24 cm</div>
+      <div class="u">U 1,0 → <b>0,14</b> W/m²K</div>
+      <p>Nad horním bytem (45 m²). Nová hydroizolace se dělá tak jako tak — cm izolace navíc je pak nejlevnější energie v domě.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Šikmina podkroví</div>
+      <h4>Nadkrokevní PIR / vata</h4>
+      <div class="spec">U ≤ 0,16</div>
+      <div class="u">PIR 14–16 cm <b>nebo</b> vata 24–28 cm</div>
+      <p>Při výměně tašek položit difuzně otevřenou fólii (DHV) + kontralatě — pak lze izolovat kdykoli zevnitř. Pěnu nikdy přímo na tašky.</p>
+    </div>
+    <div class="card alt">
+      <div class="tag">Okna</div>
+      <h4>Trojskla (plánováno)</h4>
+      <div class="spec">U<sub>w</sub> ≤ 0,8</div>
+      <div class="u">U 2,8 → <b>0,8</b> · g = 0,5</div>
+      <p>Pozor: do objednávky oken patří rozhodnutí o větracích štěrbinách — viz kapitola 04.</p>
+    </div>
+  </div>
+
+  <div class="chart reveal" data-anim>
+    <div class="ct">Potřeba tepla na vytápění — postupné kroky (celý dům, 285 m²)</div>
+    <div class="brow"><div class="bl">Dnes — stará okna, bez izolace<small>~125 tis. Kč plyn/rok</small></div><div class="btrack"><div class="bfill b-brick" style="width:96%" data-v="42 MWh"></div></div></div>
+    <div class="brow"><div class="bl">Jen trojskla<small>~104 tis. Kč/rok</small></div><div class="btrack"><div class="bfill b-rust" style="width:80%" data-v="35 MWh"></div></div></div>
+    <div class="brow"><div class="bl">+ fasáda 18 cm EPS<small>~46 tis. Kč/rok</small></div><div class="btrack"><div class="bfill b-gold" style="width:37%" data-v="16 MWh"></div></div></div>
+    <div class="brow"><div class="bl">+ plochá střecha 24 cm<small>~37 tis. Kč/rok</small></div><div class="btrack"><div class="bfill b-sage" style="width:28%" data-v="12 MWh"></div></div></div>
+    <div class="brow"><div class="bl">+ šikmina / podkroví<small>~32 tis. Kč/rok</small></div><div class="btrack"><div class="bfill b-moss" style="width:25%" data-v="11 MWh"></div></div></div>
+    <div class="note">Měrná potřeba klesne ze 148 na ~37 kWh/m²·rok. Návrhová tepelná ztráta domu (−12 °C): 19 kW → <b>7 kW</b>, tj. ~1,4 kW na byt.</div>
+  </div>
+
+  <table class="reveal">
+    <thead><tr><th>Konstrukce</th><th class="num">U před</th><th class="num">U po</th><th class="num">Norma U<sub>N</sub></th><th>Hodnocení</th></tr></thead>
+    <tbody>
+      <tr><td>Stěny 38–60 cm cihla + 18 cm EPS</td><td class="num">1,09–1,55</td><td class="num">0,13–0,15</td><td class="num">0,30</td><td><span class="arrow">✓</span> splní i pasivní doporučení</td></tr>
+      <tr><td>Plochá střecha + 24 cm EPS</td><td class="num">1,00</td><td class="num">0,14</td><td class="num">0,24</td><td><span class="arrow">✓</span> splní i doporučené 0,16</td></tr>
+      <tr><td>Šikmina (PIR 14–16 / vata 24–28 cm)</td><td class="num">3,00</td><td class="num">0,15–0,16</td><td class="num">0,24</td><td><span class="arrow">✓</span> vyhoví pro obytné podkroví</td></tr>
+      <tr><td>Okna — trojskla</td><td class="num">2,80</td><td class="num">0,80</td><td class="num">1,50</td><td><span class="arrow">✓</span> hluboko pod požadavkem</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 02 EKONOMIKA ============ -->
+<section id="ekonomika">
+  <h2 class="reveal"><span class="no">02</span> Ekonomika zateplení</h2>
+  <p class="lede reveal">Minimalizovali jsme součet <em>investice + diskontovaný plyn za 30 let</em>
+  (diskont 3 %, eskalace plynu 1 %). Každý cm EPS navíc stojí jen ~25 Kč/m² — proto je optimum
+  tak necitlivé na cenu energie.</p>
+
+  <div class="cards reveal">
+    <div class="card"><div class="tag">Investice</div><h4>Zateplení celkem</h4><div class="spec">~0,5 mil. Kč</div><p>Fasáda ~190 m² ≈ 350 tis. · plochá střecha ≈ 75 tis. · podkroví ≈ 20–60 tis. dle varianty.</p></div>
+    <div class="card"><div class="tag">Úspora</div><h4>Proti stavu s novými okny</h4><div class="spec">~70 tis. Kč/rok</div><p>Plyn klesne ze ~104 na ~32 tis. Kč/rok za celý dům. Na byt po rekonstrukci 5–8 tis. Kč/rok.</p></div>
+    <div class="card alt"><div class="tag">Robustnost</div><h4>Citlivost na cenu plynu</h4><div class="spec">18–30 cm</div><p>Při plynu 2,0 Kč/kWh je optimum 20 cm, při 3,5 Kč/kWh 27 cm — všechno v plochém pásmu do 1 % od minima. Rozhodnutí „18–20 cm“ nelze cenou energie rozbít.</p></div>
+  </div>
+
+  <div class="callout good reveal"><b class="t">Závěr</b>
+  Zateplení se zaplatí ~6× během své životnosti. Tloušťku neřešte na cm přesně — hlídejte detaily
+  (ostění, parapety, kotvení, sokl), ty rozhodují o reálném výsledku víc než 2 cm polystyrenu.</div>
+</section>
+
+<!-- ============ 03 VYTAPENI ============ -->
+<section id="vytapeni">
+  <h2 class="reveal"><span class="no">03</span> Vytápění — plyn vs. splity</h2>
+  <p class="lede reveal">Po zateplení je ztráta bytu ~1,4 kW a roční potřeba ~2,2 MWh — režim, kde
+  jeden nástěnný split (TČ vzduch-vzduch) byt utopí a v létě chladí. Porovnání NPV za 30 let
+  včetně obnovy zařízení, stálých plateb a servisu. Ceny: plyn 2,6 · elektřina D57d NT 4,5 Kč/kWh.</p>
+
+  <table class="reveal">
+    <thead><tr><th>Celý dům</th><th class="num">Investice</th><th class="num">Provoz/rok</th><th class="num">NPV 30 let</th></tr></thead>
+    <tbody>
+      <tr><td>A — 5× plynový kotel + radiátory</td><td class="num">0,75 mil.</td><td class="num">86 tis.</td><td class="num">2,76 mil.</td></tr>
+      <tr><td>B — 5× split + el. bojler</td><td class="num">0,40 mil.</td><td class="num">70 tis.</td><td class="num">2,23 mil.</td></tr>
+      <tr class="win"><td>B2 — 5× split + TČ bojler</td><td class="num">0,52 mil.</td><td class="num">47 tis.</td><td class="num">1,92 mil.</td></tr>
+      <tr><td>C — 5× split, TUV plynem</td><td class="num">0,51 mil.</td><td class="num">81 tis.</td><td class="num">2,52 mil.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="chart reveal" data-anim>
+    <div class="ct">Celkové náklady za 30 let (NPV, celý dům)</div>
+    <div class="brow"><div class="bl">A · plyn + radiátory</div><div class="btrack"><div class="bfill b-brick" style="width:92%" data-v="2,76 mil. Kč"></div></div></div>
+    <div class="brow"><div class="bl">B · split + el. bojler</div><div class="btrack"><div class="bfill b-gold" style="width:74%" data-v="2,23 mil. Kč"></div></div></div>
+    <div class="brow"><div class="bl">B2 · split + TČ bojler</div><div class="btrack"><div class="bfill b-moss" style="width:64%" data-v="1,92 mil. Kč"></div></div></div>
+    <div class="brow"><div class="bl">C · split, TUV plynem</div><div class="btrack"><div class="bfill b-rust" style="width:84%" data-v="2,52 mil. Kč"></div></div></div>
+    <div class="note">O výsledku nerozhoduje cena kWh, ale <b>0,35 mil. ušetřené investice</b> (žádné radiátory,
+    rozvody, spalinové cesty) a <b>15 tis. Kč/rok stálých plateb</b> za 5 plynových přípojek.
+    V citlivosti (plyn 2,0–3,8 × elektřina 4,0–6,5) vyhrává split ve 13 z 16 scénářů.
+    Hybrid C (plyn jen na TUV) nefunguje: přípojka s ~2,9 MWh odběru nese plné stálé platby —
+    efektivní cena TUV ~5,8 Kč/kWh, dráž než el. bojler.</div>
+  </div>
+
+  <div class="duo reveal">
+    <div class="card">
+      <div class="tag">Montáž &amp; provoz</div>
+      <h4>Praktické zásady varianty B2</h4>
+      <ul>
+        <li><b>Venkovní jednotky na balkony</b> zadní fasády — žádné kotvení do ETICS, krátké vedení, snadný servis. Na fasádu jen s kotvami do zdiva přes izolaci (přerušený tepelný most).</li>
+        <li>Prostup chladiva jen ⌀65 mm; kondenzát svést do svodu (v zimě jednotka odtává).</li>
+        <li>Ložnice dotopí otevřené dveře nebo malý el. panel (model počítá 15 % tepla přímotopem).</li>
+        <li>Ověřit kapacitu el. přípojky domu; bojlery spínat HDO v noci.</li>
+        <li>Sazba D57d zlevní 20 h denně i ostatní spotřebu bytu — bonus nezapočtený v modelu.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="tag">Mrazy −12 °C</div>
+      <h4>Zvládne to split?</h4>
+      <ul>
+        <li>Ztráta bytu ~1,4 kW — i malá jednotka „třídy 25“ má rezervu. Chtít od dodavatele <b>topný výkon při −15 °C</b>, ne jen jmenovitý (severské řady drží plný výkon do −15 až −25 °C).</li>
+        <li>COP v mrazu klesne na ~2,0–2,3 — pořád poloviční cena proti přímotopu; dopad na roční účet ~1,7 tis. Kč za celý dům i v extrémním scénáři.</li>
+        <li>El. panely v ložnicích (1,5–2 kW/byt) = plná bivalentní záloha pro případ výpadku.</li>
+        <li>45–60 cm cihly uvnitř obálky přejede jednodenní špičku setrvačností.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout reveal"><b class="t">TČ bojler na teplou vodu</b>
+  Štítkový COP ~2,7 platí jen pro teplý vzduch zdarma — v zimě bere teplo z bytu a to musí doplnit
+  split (efektivní COP ~1,8), v létě naopak zadarmo chladí a odvlhčuje; celoročně ~2,2. Pro 60m² byt
+  menší závěsná jednotka 80–120 l, ne na stěnu ložnice (~50 dB při ohřevu). Kanálové provedení
+  s nasáváním/výfukem ven = 2× prostup ⌀160 — rozhodnout před fasádou.</div>
+</section>
+
+<!-- ============ 04 VETRANI ============ -->
+<section id="vetrani">
+  <h2 class="reveal"><span class="no">04</span> Větrání — povinná vrstva</h2>
+  <p class="lede reveal">Po trojsklech a fasádě bude dům těsný; bez řešení větrání skončí vlhkost
+  jako plíseň v koutech. Splity ani TČ bojler větrání nenahradí — jen recirkulují vzduch.
+  Po zateplení je větrání zhruba polovina všech ztrát domu.</p>
+
+  <div class="chart reveal" data-anim>
+    <div class="ct">Roční náklady na plyn dle způsobu větrání (po zateplení, celý dům)</div>
+    <div class="brow"><div class="bl">Okna / štěrbiny, ruční<small>investice ~0</small></div><div class="btrack"><div class="bfill b-brick" style="width:90%" data-v="32 tis. Kč"></div></div></div>
+    <div class="brow"><div class="bl">Hygroregulovaný podtlak<small>~5–10 tis./byt</small></div><div class="btrack"><div class="bfill b-gold" style="width:81%" data-v="29 tis. Kč"></div></div></div>
+    <div class="brow"><div class="bl">Decentrální rekuperace 75 %<small>~40–50 tis./byt</small></div><div class="btrack"><div class="bfill b-moss" style="width:42%" data-v="15 tis. Kč"></div></div></div>
+    <div class="note">Rekuperace: návratnost ~12–15 let; hlavní přínos je komfort — čerstvý vzduch bez otevírání
+    oken do ulice, žádné plísně, filtr prachu.</div>
+  </div>
+
+  <div class="duo reveal">
+    <div class="card">
+      <div class="tag">Minimum · vždy</div>
+      <h4>Hygienický základ</h4>
+      <ul>
+        <li>Koupelna/WC: ventilátor s hygrostatem a doběhem.</li>
+        <li>Digestoř s odtahem ven; mřížky či podříznuté dveře.</li>
+        <li><b>Hygroregulované štěrbiny v nových oknech</b> (typ Aereco) — rozhodnout před objednávkou oken!</li>
+      </ul>
+    </div>
+    <div class="card alt">
+      <div class="tag">Komfort · upgrade</div>
+      <h4>Párová decentrální rekuperace</h4>
+      <ul>
+        <li><b>Obě jednotky páru mohou být na zadní (dvorní) fasádě</b> — jedna do každé zadní místnosti, vyústění ≥ 2 m od sebe. Stejná fasáda = stejný tlak větru, průtoky se nerozhodí; dvůr je tišší a čistší než ulice.</li>
+        <li>Přední pokoj větrá kaskádou: mřížka → chodba → odtah v koupelně. Jen ložnice vepředu by chtěla vlastní jednotku.</li>
+        <li>Zdivo 45–60 cm je ideální; jádrový vrt ⌀160–180 mm <b>před/při zateplování</b>.</li>
+        <li>S rekuperací štěrbiny do obytných místností neobjednávat.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 PODKROVI ============ -->
+<section id="podkrovi">
+  <h2 class="reveal"><span class="no">05</span> Podkroví → budoucí 1kk</h2>
+  <p class="lede reveal">Tašky se budou měnit — to je přesně ta chvíle, kdy se příprava na obytné
+  podkroví udělá skoro zadarmo.</p>
+  <ul class="plain reveal">
+    <li><b>Při výměně tašek: difuzně otevřená pojistná hydroizolace (DHV) + kontralatě.</b> Pár stovek Kč/m² navíc; potom lze kdykoli izolovat zevnitř (vata mezi/pod krokve, či pěna bezpečně na fólii — nikdy na tašky).</li>
+    <li>Při přestřešení naráz je nejlepší <b>nadkrokevní PIR 14–16 cm</b> (U ≈ 0,15): neubírá vnitřní výšku, krokve zůstanou přiznané, parotěsnost spojitá.</li>
+    <li>Jako obytná místnost přidá 1kk ~15 m²; vytopí ho <b>elektrický přímotop/žebřík</b> — ztráta pár set wattů, plyn ani split tam netahejte (leda kvůli létu, viz níže).</li>
+    <li>Odpadá zateplování stropu a stěny mezi bytem a podkrovím.</li>
+    <li>Střešní okno: kvalitní trojsklo + <b>venkovní roleta</b> — je to největší ztráta i zisk šikminy.</li>
+  </ul>
+</section>
+
+<!-- ============ 06 LETO ============ -->
+<section id="leto">
+  <h2 class="reveal"><span class="no">06</span> Léto a stínění</h2>
+  <p class="lede reveal">Obava z přehřátí je po zateplení z velké části zbytečná: 45–60 cm cihly
+  zůstane uvnitř obálky jako akumulační masa — přes den teplo pohltí, v noci se vyvětrá.
+  Rozhoduje slunce okny, ne stěny.</p>
+  <ul class="plain reveal">
+    <li>Trojskla s g = 0,5 odfiltrují polovinu solárních zisků.</li>
+    <li><b>Venkovní screeny/žaluzie na osluněná okna</b> — schránky a lišty se schovají do ETICS: rozhodnout před fasádou, dodatečná montáž je vidět a dělá tepelné mosty.</li>
+    <li>Noční předchlazení: rekuperace s letním bypassem, nebo prostě okna v noci.</li>
+    <li>Reálné riziko je jen podkrovní 1kk — venkovní roleta na střešní okno a šikmina na U ≤ 0,16. Splity z varianty B2 zbytek domu přichladí kdykoli.</li>
+  </ul>
+</section>
+
+<!-- ============ 07 CHECKLIST ============ -->
+<section id="checklist">
+  <h2 class="reveal"><span class="no">07</span> Rozhodnout, než přijede lešení</h2>
+  <p class="lede reveal">Všechno níže se do hotové fasády či oken dodělává draze, ošklivě, nebo vůbec.
+  Tenhle seznam patří projektantovi fasády.</p>
+  <div class="check reveal">
+    <div class="ci"><div class="cb"><b>Okna: větrací štěrbiny ano/ne</b> <span class="dim">· do objednávky oken</span><p>S rekuperací štěrbiny do obytných místností nepatří; bez ní jsou povinné. Rozhoduje se teď — okna se objednávají jako první.</p></div></div>
+    <div class="ci"><div class="cb"><b>Prostupy rekuperace — využít díry po topidlech</b> <span class="dim">· ⌀160 mm, pod oknem v každém pokoji</span><p>Stávající otvor po plynovém topidle (~⌀120, 30 cm nad podlahou) rozvrtat na 160 — poloha v každé místnosti je pro přívod čerstvého vzduchu ideální. Jednotka sedí pod parapet tam, kde bylo topidlo.</p></div></div>
+    <div class="ci"><div class="cb"><b>Prostupy chladiva splitů</b> <span class="dim">· ⌀65 mm, využít stejné díry</span><p>Nízká díra pod oknem sedí na parapetní (podlahový) split — chladivo i kondenzát projdou původním otvorem. Konzoly venkovních jednotek na balkony / do zdiva před lepením izolace.</p></div></div>
+    <div class="ci"><div class="cb"><b>Kanály TČ bojleru</b> <span class="dim">· 2× ⌀160 mm, jen u kanálového provedení</span><p>Pokud bojler nebude brát vzduch z bytu, potřebuje nasávání a výfuk ven.</p></div></div>
+    <div class="ci"><div class="cb"><b>Schránky venkovního stínění</b> <span class="dim">· osluněná okna</span><p>Screeny/žaluzie — schránky a vodicí lišty zapustit do ETICS.</p></div></div>
+    <div class="ci"><div class="cb"><b>Střecha: DHV fólie pod nové tašky</b> <span class="dim">· při výměně krytiny</span><p>Difuzně otevřená pojistná hydroizolace + kontralatě = příprava na obytné podkroví.</p></div></div>
+    <div class="ci"><div class="cb"><b>Kapacita elektro přípojky</b> <span class="dim">· 5× split + 5× bojler</span><p>Ověřit hlavní jistič domu; bojlery na HDO. Žádost o sazbu D57d po instalaci TČ.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ 08 NAMETY ============ -->
+<section id="namety">
+  <h2 class="reveal"><span class="no">08</span> Další náměty &amp; co zařídit</h2>
+  <p class="lede reveal">Věci mimo hlavní výpočet, které se vyplatí podchytit — od fotovoltaiky po
+  papírování. Podrobněji v REPORT.md.</p>
+
+  <div class="cards reveal">
+    <div class="card alt">
+      <div class="tag">Energetika</div>
+      <h4>Fotovoltaika + sdílení v domě</h4>
+      <div class="spec">~4–5 kWp</div>
+      <p>Plochá střecha; bojlery fungují jako baterie na přebytky. Úspora ~15–18 tis. Kč/rok, návratnost ~10–12 let. Sdílení mezi byty přes EDC bez přepojování (Lex OZE 2). Připravit chráničku ze střechy při elektro pracích.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Před zateplením</div>
+      <h4>Vlhkost a sokl přízemí</h4>
+      <div class="spec">priorita</div>
+      <p>Zapuštěný byt: pokud zdivo táhne zemní vlhkost, ETICS ji uzavře a zhorší. Prověřit, případně sanace/drenáž; sokl XPS perimetr do ~80 cm nad terén. K tomu zkontrolovat zhlaví dřevěných trámů ve fasádních stěnách.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Detaily</div>
+      <h4>Okna &amp; omítka</h4>
+      <div class="spec">3–4 cm přesah</div>
+      <p>Předsazená montáž oken do roviny izolace; objednávat až po volbě tloušťky ETICS. Omítka jen světlá (HBW ≥ ~25) — tmavá šedý EPS přehřívá. Vyměnit i schodišťová okna a vchodové dveře.</p>
+    </div>
+    <div class="card">
+      <div class="tag">Kvalita</div>
+      <h4>Kontrola díla &amp; kalibrace</h4>
+      <div class="spec">termo + faktury</div>
+      <p>Termokamera před (skryté vady) i po (převzetí), volitelně blower-door. A vytáhnout spotřeby za 2–3 zimy — srovnání s modelem (42 MWh/rok) zpřesní všechny návratnosti.</p>
+    </div>
+  </div>
+
+  <div class="duo reveal">
+    <div class="card">
+      <div class="tag">Až bude lešení</div>
+      <h4>Koordinace řemesel</h4>
+      <ul>
+        <li>Hromosvod — nové kotvení přes izolaci + revize.</li>
+        <li>Klempířina — parapety a oplechování na novou tloušťku stěny.</li>
+        <li>Kabely na fasádě (zvonky, internet, anténa) do chrániček pod izolaci.</li>
+        <li>Balkony — kotvení zábradlí a tepelný most desky vyřešit před ETICS.</li>
+        <li>Stoupačky vody/kanalizace/elektro naráz s rozvody vytápění; chránička na budoucí EV nabíjení.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="tag">Papíry</div>
+      <h4>Administrativa</h4>
+      <ul>
+        <li>Projekt + požárně bezpečnostní řešení (potvrdí požární výšku &lt; 12 m → EPS).</li>
+        <li>Ohlášení/povolení na zateplení a změnu vytápění; změna užívání u 1kk.</li>
+        <li>Hluk TČ: noční limit 40 dB u fasády souseda — tiché jednotky, doložit.</li>
+        <li>SVJ / dohoda spoluvlastníků, fond oprav, úvěr pro SVJ.</li>
+        <li>Komíny formálně vyřadit (konec revizí), nebourat — trasa pro chráničky.</li>
+        <li>NZÚ pro BD: kdyby se přehodnotila, kryje ~30–50 % zateplení, FVE i rekuperace.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 MODEL ============ -->
+<section id="model">
+  <h2 class="reveal"><span class="no">09</span> Jak výpočet vznikl</h2>
+  <p class="lede reveal">Měsíční bilanční metoda dle ČSN EN ISO 13790 (princip zjednodušeného PENB):
+  prostup po konstrukcích + větrání, proti tomu vnitřní a solární zisky s faktorem využitelnosti.
+  Podkroví jako nevytápěný prostor přes činitel b. Ekonomika: minimum investice + diskontovaná
+  energie za 30 let na mřížce tlouštěk.</p>
+  <div class="callout warn reveal"><b class="t">Není to oficiální PENB</b>
+  Průkaz smí vystavit jen energetický specialista a počítá i TUV, osvětlení a referenční budovu.
+  Pro rozhodnutí „jak tlustě a čím topit“ je ale tento model vhodnější — optimalizuje skutečné
+  peníze, ne písmeno na štítku.</div>
+  <p class="assump reveal">Klíčové odhady k doměření (vše v <code>inputs.py</code>): hloubka domu a plocha podkroví,
+  orientace fasád V/Z, stará okna U 2,8, plochá střecha U 1,0, podlaha přízemí U 0,9 (neoptimalizována — dřevěné
+  trámy), λ zdiva 0,80, TUV 1,8 MWh/byt·rok. Ceny: ETICS 1 400 + 25 Kč/m²·cm, střecha 900 + 30, plyn 2,6,
+  elektřina NT 4,5 Kč/kWh. Spuštění: <code>python3 optimize.py</code> (obálka) a <code>python3 vytapeni.py</code> (soustavy).</p>
+  <div class="dimline">⟵&nbsp; 8,00 m průčelí &nbsp;⟶</div>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <b>Zdroje cen (2026):</b>
+    <div class="src">
+      <a href="https://kolikmaterialu.cz/kolik-stoji-zatepleni-domu/">kolikmaterialu.cz — kolik stojí zateplení domu</a>
+      <a href="https://stavbyciperka.cz/blog/cena-materialu-na-zatepleni-v-roce-2026-velky-prehled-a-srovnani/">Stavby Čiperka — ceny materiálů 2026</a>
+      <a href="https://cenazatepleni.cz/zatepleni-fasady-sedym-polystyrenem-eps-f-cena-prace-materialu/">CenaZateplení.cz — šedý EPS</a>
+      <a href="https://cenazatepleni.cz/zatepleni-ploche-strechy-cena-materialu-a-prace/">CenaZateplení.cz — plochá střecha</a>
+      <a href="https://cenazatepleni.cz/zatepleni-strechy-strikanou-izolaci-cena-za-m2/">CenaZateplení.cz — stříkaná izolace</a>
+      <a href="https://www.elektrina.cz/cena-plynu-za-kwh">Elektřina.cz — cena plynu za kWh</a>
+      <a href="https://www.tzb-info.cz/ceny-paliv-a-energii/13-prehled-cen-zemniho-plynu">TZB-info — ceny zemního plynu</a>
+      <a href="https://www.tzb-info.cz/ceny-paliv-a-energii/14-ceny-elektriny">TZB-info — ceny elektřiny</a>
+      <a href="https://www.elektrina.cz/distribucni-sazba-tarif-d57d">Elektřina.cz — sazba D57d</a>
+      <a href="https://www.veleton.cz/2025/kolik-zaplatite-za-1kwh-tepla-v-2026">Veleton — cena 1 kWh tepla 2026</a>
+    </div>
+    <p style="margin-top:22px">Výpočetní model: měsíční bilance ISO 13790 v Pythonu · repozitář <span class="mono">penb_like</span> · červen 2026.
+    Hodnoty označené jako odhady doporučujeme před realizací doměřit.</p>
+  </div>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+const els = document.querySelectorAll('.reveal,[data-anim]');
+const io = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); } });
+}, { threshold: 0.12 });
+els.forEach(el => io.observe(el));
+// pojistka: po 2,5 s zviditelnit vše, co observer nestihl
+setTimeout(() => els.forEach(el => el.classList.add('in-view')), 2500);
+</script>
+</body>
+</html>
