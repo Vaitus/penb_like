@@ -83,6 +83,24 @@ def rocni_palivo_C(cena_el=CENA_EL_NT, cena_plyn=CENA_PLYN):
     return _el_topeni() * cena_el + Q_TUV / C_UC_TUV * cena_plyn
 
 
+# --- soustava H: hybrid — plná plynová soustava + menší splity ---------
+# Odpověď na obavu z hluku/odtávání TČ v mrazech: plyn (kotle+radiátory
+# jako A — musí pokrýt návrhovou ztrátu) nese tuhé mrazy (~30 % tepla)
+# a TUV, menší ~2,5kW splity zbytek sezóny (v mírných teplotách COP ~4)
+# + letní chlazení. Platí se ale obě investice i oboje stálé platby.
+H_INV = A_INV + (35_000 + 9_000) * BYTU   # + menší splity a elektro
+H_OBNOVA = [(13, 35_000 * BYTU), (17, 45_000 * BYTU), (26, 35_000 * BYTU)]
+H_FIX = A_FIX + 800 * BYTU
+H_PODIL_PLYN = 0.30
+H_COP_SPLIT = 4.0            # split běží jen mimo mrazy
+
+
+def rocni_palivo_H(cena_el=CENA_EL_NT, cena_plyn=CENA_PLYN):
+    return ((Q_TOPENI * H_PODIL_PLYN / A_UC_TOPENI + Q_TUV / A_UC_TUV)
+            * cena_plyn
+            + Q_TOPENI * (1 - H_PODIL_PLYN) / H_COP_SPLIT * cena_el)
+
+
 def npv(investice, obnova, fix, palivo_rok):
     """Kumulativní diskontované náklady po letech 0..ROKY."""
     prubeh = [investice]
@@ -104,12 +122,13 @@ def main():
     b = npv(B_INV, B_OBNOVA, B_FIX, rocni_palivo_B())
     b2 = npv(B2_INV, B2_OBNOVA, B2_FIX, rocni_palivo_B2())
     c = npv(C_INV, C_OBNOVA, C_FIX, rocni_palivo_C())
+    h = npv(H_INV, H_OBNOVA, H_FIX, rocni_palivo_H())
 
-    print(f"\n{'':30s}{'A: plyn':>12s}{'B: el.bojler':>14s}{'B2: TČ bojler':>15s}{'C: TUV plyn':>13s}")
-    print(f"{'investice (dům) [mil.]':30s}{A_INV/1e6:>12.2f}{B_INV/1e6:>14.2f}{B2_INV/1e6:>15.2f}{C_INV/1e6:>13.2f}")
-    print(f"{'palivo/elektřina [Kč/rok]':30s}{rocni_palivo_A():>12,.0f}{rocni_palivo_B():>14,.0f}{rocni_palivo_B2():>15,.0f}{rocni_palivo_C():>13,.0f}")
-    print(f"{'stálé platby+servis [Kč/rok]':30s}{A_FIX:>12,.0f}{B_FIX:>14,.0f}{B2_FIX:>15,.0f}{C_FIX:>13,.0f}")
-    print(f"{'NPV 30 let [mil. Kč]':30s}{a[-1]/1e6:>12.2f}{b[-1]/1e6:>14.2f}{b2[-1]/1e6:>15.2f}{c[-1]/1e6:>13.2f}")
+    print(f"\n{'':30s}{'A: plyn':>12s}{'B: el.bojler':>14s}{'B2: TČ bojler':>15s}{'C: TUV plyn':>13s}{'H: hybrid':>12s}")
+    print(f"{'investice (dům) [mil.]':30s}{A_INV/1e6:>12.2f}{B_INV/1e6:>14.2f}{B2_INV/1e6:>15.2f}{C_INV/1e6:>13.2f}{H_INV/1e6:>12.2f}")
+    print(f"{'palivo/elektřina [Kč/rok]':30s}{rocni_palivo_A():>12,.0f}{rocni_palivo_B():>14,.0f}{rocni_palivo_B2():>15,.0f}{rocni_palivo_C():>13,.0f}{rocni_palivo_H():>12,.0f}")
+    print(f"{'stálé platby+servis [Kč/rok]':30s}{A_FIX:>12,.0f}{B_FIX:>14,.0f}{B2_FIX:>15,.0f}{C_FIX:>13,.0f}{H_FIX:>12,.0f}")
+    print(f"{'NPV 30 let [mil. Kč]':30s}{a[-1]/1e6:>12.2f}{b[-1]/1e6:>14.2f}{b2[-1]/1e6:>15.2f}{c[-1]/1e6:>13.2f}{h[-1]/1e6:>12.2f}")
     print(f"\nRozdíl za 30 let: {(a[-1]-b[-1])/1e6:+.2f} mil. Kč ve prospěch "
           f"{'B (split)' if a[-1] > b[-1] else 'A (plyn)'} "
           f"= {(a[-1]-b[-1])/BYTU/1000:+.0f} tis. Kč/byt")
@@ -133,6 +152,8 @@ def main():
             color="tab:blue")
     ax.plot(roky, [x / 1e6 for x in b2], label="B2: 5× split + TČ bojler",
             color="tab:green")
+    ax.plot(roky, [x / 1e6 for x in h], label="H: hybrid plyn + split",
+            color="tab:red", linestyle="--")
     ax.set_xlabel("rok")
     ax.set_ylabel("kumulativní diskontované náklady [mil. Kč]")
     ax.set_title(f"Vytápění po zateplení — plyn {CENA_PLYN} vs. "

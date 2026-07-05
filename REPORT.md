@@ -74,14 +74,16 @@ Váš plán **kondenzační kotel do každého bytu + radiátory je rozumný a a
 
 Po zateplení (ztráta ~1,4 kW/byt, topení ~2,2 + TUV ~1,8 MWh/byt·rok) jsme modelem porovnali NPV za 30 let včetně obnovy zařízení (kotle 1× výměna, splity 2×), stálých plateb a servisu. Ceny: plyn 2,6 Kč/kWh, elektřina D57d nízký tarif 4,5 Kč/kWh.
 
-| (celý dům) | A: plyn + radiátory | B: split + el. bojler | B2: split + TČ bojler | C: split + TUV plynem |
-|---|---|---|---|---|
-| Investice | 0,75 mil. Kč | 0,40 mil. Kč | 0,52 mil. Kč | 0,51 mil. Kč |
-| Palivo/elektřina | 61 tis. Kč/rok | 60 tis. Kč/rok | 37 tis. Kč/rok | 48 tis. Kč/rok |
-| Stálé platby + servis | 25 tis. Kč/rok | 10 tis. Kč/rok | 10 tis. Kč/rok | 33 tis. Kč/rok |
-| **NPV 30 let** | **2,76 mil. Kč** | **2,23 mil. Kč** | **1,92 mil. Kč** | **2,52 mil. Kč** |
+| (celý dům) | A: plyn + radiátory | B: split + el. bojler | B2: split + TČ bojler | C: split + TUV plynem | H: hybrid plyn + split |
+|---|---|---|---|---|---|
+| Investice | 0,75 mil. Kč | 0,40 mil. Kč | 0,52 mil. Kč | 0,51 mil. Kč | 0,97 mil. Kč |
+| Palivo/elektřina | 61 tis. Kč/rok | 60 tis. Kč/rok | 37 tis. Kč/rok | 48 tis. Kč/rok | 47 tis. Kč/rok |
+| Stálé platby + servis | 25 tis. Kč/rok | 10 tis. Kč/rok | 10 tis. Kč/rok | 33 tis. Kč/rok | 29 tis. Kč/rok |
+| **NPV 30 let** | **2,76 mil. Kč** | **2,23 mil. Kč** | **1,92 mil. Kč** | **2,52 mil. Kč** | **2,94 mil. Kč** |
 
 **Varianta C (topit splitem, vodu ohřívat plynem) nedává smysl:** plynová přípojka každého bytu by nesla jen ~2,9 MWh odběru na TUV, ale stálé platby a revize (~4,5 tis. Kč/byt·rok) zůstávají celé — efektivní cena tepla na TUV tak vyjde ~5,8 Kč/kWh, dráž než obyčejný el. bojler v NT. K tomu zůstává odkouření (vyústění na fasádu je u BD normou omezené, tedy vložkování komína) a investice na úrovni B2. Hlavní úspora elektrických variant je právě ve **zrušení pěti plynových přípojek** — částečné zrušení ji smaže.
+
+**Varianta H (hybrid: plná plynová soustava + menší splity) je nejdražší ze všech.** Motivace je pochopitelná — obava, že TČ bude v mrazech hlučné a „fouká" (odtávací cykly) — takže plyn by nesl tuhé mrazy (~30 % tepla) a TUV, menší ~2,5kW splity zbytek sezóny při COP ~4 + letní chlazení. Provozně to skutečně vychází nejlevněji (47 tis. Kč/rok palivo), jenže se platí **obě investice** (plynová soustava musí stejně pokrýt návrhovou ztrátu, split se jen přidá) a **oboje stálé platby** — 5 přípojek + servis kotlů + servis splitů. Výsledek: o ~0,7 mil. Kč hůř než B, o ~1 mil. hůř než B2, dokonce hůř než čistý plyn. Na obavu z mrazů je levná odpověď už ve variantě B: po zateplení je ztráta bytu ~1,4 kW, split „třídy 25" pojede i při −12 °C na ~50 % výkonu (tiše), a el. panely v ložnicích (15 % tepla v modelu) fungují jako plná bivalentní záloha. Hluk a odtávání si lze ověřit v showroomu, ne koupí druhé otopné soustavy.
 
 **Varianta D (nechat plyn — vyměnit kamna za nová, moderní s uzavřeným spalováním):** nejnižší vstupní investice (~30–60 tis./byt, prostupy zůstávají), ale je to slepá ulička. Plynová kamna neumí kondenzovat (účinnost ~85 %, ne 108 % jako kotel), netopí ekvitermně, neřeší teplou vodu (k tomu zvlášť plynový ohřívač nebo el. bojler) a hlavně **drží pět plynových přípojek se stálými platbami** ~22 tis. Kč/rok za dům jen za to, že přípojka existuje. Po zateplení, kdy spotřeba klesne na minimum, by stálé platby byly větší část účtu než samotný plyn. Žádné chlazení, žádný komfort, a za 15 let se kamna i tak mění. Smysl dává jen jako provizorium s nulovým rozpočtem.
 
